@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Supplier {
+  id            String          @id @default(cuid())
+  name          String
+  contactPerson String?
+  phone         String?
+  address       String?
+  gstNumber     String?
+  email         String?
+  archived      Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  orders        PurchaseOrder[]
+}
+
+model PurchaseOrder {
+  id            String      @id @default(cuid())
+  poNumber      String      @unique
+  purchaseDate  DateTime
+  purchaserName String
+  supplierId    String
+  supplier      Supplier    @relation(fields: [supplierId], references: [id])
+  deliveryDays  Int?
+  notes         String?
+  archived      Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id           String        @id @default(cuid())
+  orderId      String
+  order        PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  designNumber String
+  category     String
+  description  String?
+  quantity     Float
+  sets         Float         @default(1)
+  unitPrice    Float
+  images       String        @default("[]")
+}
